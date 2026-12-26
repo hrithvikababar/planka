@@ -61,6 +61,15 @@ module.exports = {
         }),
         user: inputs.actorUser,
       });
+
+      sails.helpers.utils.sendPendoTrackEvent.with({
+        event: 'Project deleted',
+        visitorId: inputs.actorUser.id,
+        properties: {
+          project_id: project.id,
+        },
+        request: inputs.request,
+      });
     }
 
     return project;

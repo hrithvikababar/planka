@@ -77,6 +77,17 @@ module.exports = {
         user: inputs.actorUser,
       });
 
+      sails.helpers.utils.sendPendoTrackEvent.with({
+        event: 'User deleted',
+        visitorId: inputs.actorUser.id,
+        properties: {
+          deleted_user_id: user.id,
+          deleted_user_role: user.role,
+          actor_role: inputs.actorUser.role,
+        },
+        request: inputs.request,
+      });
+
       sails.sockets.leaveAll(`@user:${user.id}`);
 
       const projectIds = await sails.helpers.utils.mapRecords(projectManagers, 'projectId', true);

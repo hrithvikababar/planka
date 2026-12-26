@@ -34,7 +34,7 @@ module.exports = {
     const { appriseEnabled, appriseAllowedSchemas, appriseBlockedSchemas } = sails.config.custom;
 
     if (!appriseEnabled) {
-      return;
+      return false;
     }
 
     const schemaConfig = JSON.stringify({
@@ -61,6 +61,10 @@ module.exports = {
       );
     } catch (error) {
       sails.log.error(`Error sending notifications:\n${error.stderr || error.message}`);
+
+      return false;
     }
+
+    return true;
   },
 };

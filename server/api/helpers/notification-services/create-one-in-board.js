@@ -94,6 +94,20 @@ module.exports = {
       user: inputs.actorUser,
     });
 
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Notification service added',
+      visitorId: inputs.actorUser.id,
+      properties: {
+        project_id: inputs.project.id,
+        board_id: notificationService.boardId,
+        notification_service_id: notificationService.id,
+        service_scope: 'board',
+        service_schema: schema,
+        service_format: notificationService.format,
+      },
+      request: inputs.request,
+    });
+
     return notificationService;
   },
 };

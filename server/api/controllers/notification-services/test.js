@@ -85,7 +85,7 @@ module.exports = {
     }
 
     /* eslint-disable no-underscore-dangle */
-    await sails.helpers.utils.sendNotifications.with({
+    const isSent = await sails.helpers.utils.sendNotifications.with({
       services: [_.pick(notificationService, ['url', 'format'])],
       title: this.req.i18n.__('Test Title'),
       bodyByFormat: {
@@ -95,6 +95,19 @@ module.exports = {
       },
     });
     /* eslint-enable no-underscore-dangle */
+
+    if (isSent) {
+      sails.helpers.utils.sendPendoTrackEvent.with({
+        event: 'Test notification sent',
+        visitorId: currentUser.id,
+        properties: {
+          notification_service_id: notificationService.id,
+          service_scope: notificationService.userId ? 'user' : 'board',
+          service_format: notificationService.format,
+        },
+        request: this.req,
+      });
+    }
 
     return {
       item: notificationService,

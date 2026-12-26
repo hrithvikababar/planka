@@ -98,6 +98,18 @@ module.exports = {
 
     let mentionUserIds = extractMentionIds(comment.text);
 
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Comment posted',
+      visitorId: values.user.id,
+      properties: {
+        project_id: inputs.project.id,
+        board_id: inputs.board.id,
+        card_id: comment.cardId,
+        has_mentions: mentionUserIds.length > 0,
+      },
+      request: inputs.request,
+    });
+
     if (mentionUserIds.length > 0) {
       const boardMemberUserIds = await sails.helpers.boards.getMemberUserIds(inputs.board.id);
 

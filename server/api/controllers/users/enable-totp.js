@@ -166,6 +166,18 @@ module.exports = {
       totpRecoveryCodes: hashedRecoveryCodes,
     });
 
+    // Fires only when two-factor authentication was off before this request.
+    if (!user.isTotpEnabled) {
+      sails.helpers.utils.sendPendoTrackEvent.with({
+        event: 'Two-factor authentication enabled',
+        visitorId: currentUser.id,
+        properties: {
+          user_role: currentUser.role,
+        },
+        request: this.req,
+      });
+    }
+
     return {
       item: sails.helpers.users.presentOne(updatedUser, currentUser),
       included: {

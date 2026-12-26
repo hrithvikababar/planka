@@ -79,6 +79,18 @@ module.exports = {
       user: inputs.actorUser,
     });
 
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Member added to card',
+      visitorId: inputs.actorUser.id,
+      properties: {
+        project_id: inputs.project.id,
+        board_id: inputs.board.id,
+        card_id: cardMembership.cardId,
+        is_self_added: cardMembership.userId === inputs.actorUser.id,
+      },
+      request: inputs.request,
+    });
+
     let cardSubscription;
     try {
       cardSubscription = await CardSubscription.qm.createOne({

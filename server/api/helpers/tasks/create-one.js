@@ -119,6 +119,19 @@ module.exports = {
       user: inputs.actorUser,
     });
 
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Task created',
+      visitorId: inputs.actorUser.id,
+      properties: {
+        project_id: inputs.project.id,
+        board_id: inputs.board.id,
+        card_id: inputs.card.id,
+        task_list_id: task.taskListId,
+        has_linked_card: !!task.linkedCardId,
+      },
+      request: inputs.request,
+    });
+
     return task;
   },
 };

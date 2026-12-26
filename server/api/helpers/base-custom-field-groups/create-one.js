@@ -57,6 +57,16 @@ module.exports = {
       user: inputs.actorUser,
     });
 
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Base custom field group created',
+      visitorId: inputs.actorUser.id,
+      properties: {
+        project_id: baseCustomFieldGroup.projectId,
+        base_custom_field_group_id: baseCustomFieldGroup.id,
+      },
+      request: inputs.request,
+    });
+
     return baseCustomFieldGroup;
   },
 };

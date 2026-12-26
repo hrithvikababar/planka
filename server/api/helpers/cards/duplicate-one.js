@@ -311,6 +311,21 @@ module.exports = {
       user: values.creatorUser,
     });
 
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Card duplicated',
+      visitorId: values.creatorUser.id,
+      properties: {
+        project_id: project.id,
+        board_id: board.id,
+        card_id: card.id,
+        source_card_id: inputs.record.id,
+        is_board_changed: !!values.board,
+        task_lists_count: nextTaskLists.length,
+        attachments_count: nextAttachments.length,
+      },
+      request: inputs.request,
+    });
+
     if (values.creatorUser.subscribeToOwnCards) {
       try {
         await CardSubscription.qm.createOne({
