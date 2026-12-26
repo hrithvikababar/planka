@@ -73,6 +73,13 @@ export function* initializeCore() {
         turnOffRecentCardHighlighting: user.turnOffRecentCardHighlighting,
         enableFavoritesByDefault: user.enableFavoritesByDefault,
       },
+      // PLANKA has no account concept, so the user's organization stands in for it.
+      ...(user.organization && {
+        account: {
+          id: user.organization,
+          name: user.organization,
+        },
+      }),
     });
   }
 
