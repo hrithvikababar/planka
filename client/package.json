@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "postbuild": "pendo build register --manifest=.pendo-build/manifest.json --apiKey=6ac1862a-0cfc-4818-a2e8-43df23f7a60d --env=io --endpoint=https://data.pendo-mango.pendo-dev.com",
     "postinstall": "patch-package",
+    "prebuild": "pendo build create --manifest=.pendo-build/manifest.json --output=src/pendo-build.js",
     "lint": "eslint --ext js,jsx src --report-unused-disable-directives",
     "locales:check": "node scripts/check-locales.js",
     "start": "vite",
@@ -95,6 +97,7 @@
     "@gravity-ui/markdown-editor": "^15.35.1",
     "@gravity-ui/uikit": "^7.34.0",
     "@juggle/resize-observer": "^3.4.0",
+    "@pendo/web-sdk": "https://registry.npmjs.org/@pendo/web-sdk/-/web-sdk-2.355.1.tgz",
     "@vitejs/plugin-react": "^5.2.0",
     "browserslist-to-esbuild": "^2.1.1",
     "classnames": "^2.5.1",

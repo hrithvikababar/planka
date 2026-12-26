@@ -22,6 +22,7 @@ COPY CHANGELOG.md /CHANGELOG.md
 
 RUN npm install npm --global \
   && npm install --omit=dev \
+  && npm config set ignore-scripts true \
   && INDEX_FORMAT=ejs DISABLE_ESLINT_PLUGIN=true npm run build
 
 # Stage 3: Final image
