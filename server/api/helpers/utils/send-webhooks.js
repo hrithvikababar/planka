@@ -110,7 +110,17 @@ async function sendWebhook(webhook, event, data, prevData, user) {
         : undefined,
     });
 
-    if (!response.ok) {
+    if (response.ok) {
+      sails.helpers.utils.sendPendoTrackEvent.with({
+        event: 'Webhook delivered',
+        visitorId: user && user.id,
+        properties: {
+          webhook_id: webhook.id,
+          webhook_event: event,
+          status_code: response.status,
+        },
+      });
+    } else {
       const message = await response.text();
 
       sails.log.error(

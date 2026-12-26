@@ -196,14 +196,26 @@ const buildEmail = (board, card, notification, actorUser, notifiableUser, t) => 
   };
 };
 
-const sendEmails = async (transporter, emails) => {
+const sendEmails = async (transporter, emails, board, notifiableUser) => {
   await Promise.all(
-    emails.map((email) =>
-      sails.helpers.utils.sendEmail.with({
+    emails.map(async ({ notification, ...email }) => {
+      const isSent = await sails.helpers.utils.sendEmail.with({
         ...email,
         transporter,
-      }),
-    ),
+      });
+
+      if (isSent) {
+        sails.helpers.utils.sendPendoTrackEvent.with({
+          event: 'Notification email sent',
+          visitorId: notifiableUser.id,
+          properties: {
+            board_id: board.id,
+            card_id: notification.cardId,
+            notification_type: notification.type,
+          },
+        });
+      }
+    }),
   );
 
   transporter.close();
@@ -293,6 +305,17 @@ module.exports = {
         }),
         user: values.creatorUser,
       });
+
+      sails.helpers.utils.sendPendoTrackEvent.with({
+        event: 'Notification created',
+        visitorId: notification.userId,
+        properties: {
+          project_id: inputs.project.id,
+          board_id: notification.boardId,
+          card_id: notification.cardId,
+          notification_type: notification.type,
+        },
+      });
     });
 
     const notificationsByUserId = _.groupBy(notifications, 'userId');
@@ -332,21 +355,24 @@ module.exports = {
             }
 
             if (transporter) {
-              return buildEmail(
-                inputs.board,
-                values.card,
+              return {
+                ...buildEmail(
+                  inputs.board,
+                  values.card,
+                  notification,
+                  values.creatorUser,
+                  notifiableUser,
+                  t,
+                ),
                 notification,
-                values.creatorUser,
-                notifiableUser,
-                t,
-              );
+              };
             }
 
             return [];
           });
 
           if (emails.length > 0) {
-            sendEmails(transporter, emails);
+            sendEmails(transporter, emails, inputs.board, notifiableUser);
           }
         });
       }

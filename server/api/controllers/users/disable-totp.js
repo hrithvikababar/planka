@@ -192,6 +192,19 @@ module.exports = {
       });
     }
 
+    // Fires only when two-factor authentication was on before this request.
+    if (user.isTotpEnabled) {
+      sails.helpers.utils.sendPendoTrackEvent.with({
+        event: 'Two-factor authentication disabled',
+        visitorId: currentUser.id,
+        properties: {
+          is_self: isSelf,
+          actor_role: currentUser.role,
+        },
+        request: this.req,
+      });
+    }
+
     return {
       item: sails.helpers.users.presentOne(updatedUser, currentUser),
     };

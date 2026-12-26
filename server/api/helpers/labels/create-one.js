@@ -88,6 +88,18 @@ module.exports = {
       user: inputs.actorUser,
     });
 
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Label created',
+      visitorId: inputs.actorUser.id,
+      properties: {
+        project_id: inputs.project.id,
+        board_id: label.boardId,
+        label_id: label.id,
+        label_color: label.color,
+      },
+      request: inputs.request,
+    });
+
     return label;
   },
 };

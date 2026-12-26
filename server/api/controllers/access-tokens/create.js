@@ -224,7 +224,7 @@ module.exports = {
         : Errors.INVALID_CREDENTIALS;
     }
 
-    return sails.helpers.accessTokens.handleSteps
+    const result = await sails.helpers.accessTokens.handleSteps
       .with({
         user,
         remoteAddress,
@@ -241,5 +241,19 @@ module.exports = {
       .intercept('totpVerificationRequired', (error) => ({
         totpVerificationRequired: error.raw,
       }));
+
+    // Reached only when an access token was issued: every other step throws.
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'User logged in',
+      visitorId: user.id,
+      properties: {
+        user_role: user.role,
+        login_method: 'password',
+        is_totp_enabled: !!user.isTotpEnabled,
+      },
+      request: this.req,
+    });
+
+    return result;
   },
 };

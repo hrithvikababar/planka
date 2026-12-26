@@ -79,6 +79,18 @@ module.exports = {
       user: inputs.actorUser,
     });
 
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Label added to card',
+      visitorId: inputs.actorUser.id,
+      properties: {
+        project_id: inputs.project.id,
+        board_id: inputs.board.id,
+        card_id: cardLabel.cardId,
+        label_id: cardLabel.labelId,
+      },
+      request: inputs.request,
+    });
+
     return cardLabel;
   },
 };

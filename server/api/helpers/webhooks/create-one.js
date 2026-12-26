@@ -67,6 +67,18 @@ module.exports = {
       user: inputs.actorUser,
     });
 
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Webhook created',
+      visitorId: inputs.actorUser.id,
+      properties: {
+        webhook_id: webhook.id,
+        is_project_scoped: !!webhook.projectId,
+        is_board_scoped: !!webhook.boardId,
+        has_event_filter: !!(webhook.events || webhook.excludedEvents),
+      },
+      request: inputs.request,
+    });
+
     return webhook;
   },
 };

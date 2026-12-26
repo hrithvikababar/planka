@@ -60,6 +60,18 @@ module.exports = {
         }),
         user: inputs.actorUser,
       });
+
+      sails.helpers.utils.sendPendoTrackEvent.with({
+        event: 'Card deleted',
+        visitorId: inputs.actorUser.id,
+        properties: {
+          project_id: inputs.project.id,
+          board_id: card.boardId,
+          card_id: card.id,
+          list_type: inputs.list.type,
+        },
+        request: inputs.request,
+      });
     }
 
     return card;

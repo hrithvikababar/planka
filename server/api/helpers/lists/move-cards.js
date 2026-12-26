@@ -110,6 +110,20 @@ module.exports = {
       });
     });
 
+    if (values.list.type === List.Types.ARCHIVE) {
+      sails.helpers.utils.sendPendoTrackEvent.with({
+        event: 'List cards archived',
+        visitorId: inputs.actorUser.id,
+        properties: {
+          project_id: inputs.project.id,
+          board_id: inputs.board.id,
+          list_id: inputs.record.id,
+          cards_count: cards.length,
+        },
+        request: inputs.request,
+      });
+    }
+
     // TODO: create notifications
 
     return { cards, actions };

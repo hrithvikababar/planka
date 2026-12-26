@@ -228,6 +228,16 @@ module.exports = {
       setTrustDeviceCookie(this.res, plainToken);
     }
 
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Two-factor verification passed',
+      visitorId: user.id,
+      properties: {
+        used_recovery_code: consumedRecoveryIndex >= 0,
+        trusted_device: !!inputs.trustDevice,
+      },
+      request: this.req,
+    });
+
     return {
       item: accessToken,
     };

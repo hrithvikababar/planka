@@ -380,6 +380,23 @@ module.exports = {
         }),
         user: inputs.actorUser,
       });
+
+      if (values.list) {
+        sails.helpers.utils.sendPendoTrackEvent.with({
+          event: 'Card moved',
+          visitorId: inputs.actorUser.id,
+          properties: {
+            project_id: project.id,
+            board_id: board.id,
+            card_id: card.id,
+            from_list_type: inputs.list.type,
+            to_list_type: list.type,
+            is_board_changed: !!values.board,
+            is_project_changed: !!values.project,
+          },
+          request: inputs.request,
+        });
+      }
     }
 
     if (!_.isUndefined(isSubscribed)) {

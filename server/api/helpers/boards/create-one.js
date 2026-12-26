@@ -85,7 +85,13 @@ module.exports = {
     );
 
     if (inputs.import && inputs.import.type === Board.ImportTypes.TRELLO) {
-      await sails.helpers.boards.importFromTrello(board, lists, inputs.import.board);
+      await sails.helpers.boards.importFromTrello(
+        board,
+        lists,
+        inputs.import.board,
+        inputs.actorUser,
+        inputs.request,
+      );
     }
 
     scoper.board = board;
@@ -121,6 +127,17 @@ module.exports = {
         },
       }),
       user: inputs.actorUser,
+    });
+
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Board created',
+      visitorId: inputs.actorUser.id,
+      properties: {
+        project_id: board.projectId,
+        board_id: board.id,
+        import_type: inputs.import ? inputs.import.type : 'none',
+      },
+      request: inputs.request,
     });
 
     return {

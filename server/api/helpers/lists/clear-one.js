@@ -52,5 +52,18 @@ module.exports = {
       }),
       user: inputs.actorUser,
     });
+
+    if (inputs.record.type === List.Types.TRASH) {
+      sails.helpers.utils.sendPendoTrackEvent.with({
+        event: 'Board trash emptied',
+        visitorId: inputs.actorUser.id,
+        properties: {
+          project_id: inputs.project.id,
+          board_id: inputs.board.id,
+          list_id: inputs.record.id,
+        },
+        request: inputs.request,
+      });
+    }
   },
 };

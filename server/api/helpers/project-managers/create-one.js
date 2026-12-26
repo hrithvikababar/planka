@@ -87,6 +87,16 @@ module.exports = {
       user: inputs.actorUser,
     });
 
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Project manager added',
+      visitorId: inputs.actorUser.id,
+      properties: {
+        project_id: projectManager.projectId,
+        is_self_added: projectManager.userId === inputs.actorUser.id,
+      },
+      request: inputs.request,
+    });
+
     return projectManager;
   },
 };

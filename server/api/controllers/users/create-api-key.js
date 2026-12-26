@@ -93,6 +93,18 @@ module.exports = {
       request: this.req,
     });
 
+    if (user) {
+      sails.helpers.utils.sendPendoTrackEvent.with({
+        event: 'API key generated',
+        visitorId: currentUser.id,
+        properties: {
+          is_own_api_key: user.id === currentUser.id,
+          actor_role: currentUser.role,
+        },
+        request: this.req,
+      });
+    }
+
     return {
       item: sails.helpers.users.presentOne(user, currentUser),
       included: {

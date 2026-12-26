@@ -136,6 +136,22 @@ module.exports = {
         user: inputs.actorUser,
       });
 
+      // Fires only on the transition to completed, not on every update of a completed task.
+      if (!inputs.record.isCompleted && task.isCompleted) {
+        sails.helpers.utils.sendPendoTrackEvent.with({
+          event: 'Task completed',
+          visitorId: inputs.actorUser.id,
+          properties: {
+            project_id: inputs.project.id,
+            board_id: inputs.board.id,
+            card_id: inputs.card.id,
+            task_list_id: task.taskListId,
+            has_linked_card: !!task.linkedCardId,
+          },
+          request: inputs.request,
+        });
+      }
+
       if (inputs.record.isCompleted !== task.isCompleted) {
         await sails.helpers.actions.createOne.with({
           webhooks,

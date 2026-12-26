@@ -121,6 +121,20 @@ module.exports = {
       });
     });
 
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'List sorted',
+      visitorId: inputs.actorUser.id,
+      properties: {
+        project_id: inputs.project.id,
+        board_id: inputs.board.id,
+        list_id: inputs.record.id,
+        sort_field_name: options.fieldName,
+        sort_order: options.order || List.SortOrders.ASC,
+        cards_count: cards.length,
+      },
+      request: inputs.request,
+    });
+
     return cards;
   },
 };

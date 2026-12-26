@@ -79,6 +79,15 @@ module.exports = {
       }
 
       logs.push('', '🎉 Your configuration is working correctly.');
+
+      sails.helpers.utils.sendPendoTrackEvent.with({
+        event: 'SMTP test email sent',
+        visitorId: currentUser.id,
+        properties: {
+          smtp_secure: !!config.smtpSecure,
+        },
+        request: this.req,
+      });
     } catch (error) {
       logs.push('❌ Failed to send email.', '');
 

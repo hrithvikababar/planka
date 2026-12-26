@@ -69,6 +69,19 @@ module.exports = {
       user: inputs.actorUser,
     });
 
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Custom field value saved',
+      visitorId: inputs.actorUser.id,
+      properties: {
+        project_id: inputs.project.id,
+        board_id: inputs.board.id,
+        card_id: customFieldValue.cardId,
+        custom_field_group_id: customFieldValue.customFieldGroupId,
+        custom_field_id: customFieldValue.customFieldId,
+      },
+      request: inputs.request,
+    });
+
     return customFieldValue;
   },
 };

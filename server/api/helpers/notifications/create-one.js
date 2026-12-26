@@ -197,7 +197,7 @@ const buildAndSendEmail = async (
       return;
   }
 
-  await sails.helpers.utils.sendEmail.with({
+  const isSent = await sails.helpers.utils.sendEmail.with({
     transporter,
     html,
     to: notifiableUser.email,
@@ -205,6 +205,18 @@ const buildAndSendEmail = async (
   });
 
   transporter.close();
+
+  if (isSent) {
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Notification email sent',
+      visitorId: notifiableUser.id,
+      properties: {
+        board_id: board.id,
+        card_id: card.id,
+        notification_type: notification.type,
+      },
+    });
+  }
 };
 
 module.exports = {
@@ -275,6 +287,17 @@ module.exports = {
         },
       }),
       user: values.creatorUser,
+    });
+
+    sails.helpers.utils.sendPendoTrackEvent.with({
+      event: 'Notification created',
+      visitorId: notification.userId,
+      properties: {
+        project_id: inputs.project.id,
+        board_id: notification.boardId,
+        card_id: notification.cardId,
+        notification_type: notification.type,
+      },
     });
 
     const notifiableUser = await User.qm.getOneById(notification.userId, {
